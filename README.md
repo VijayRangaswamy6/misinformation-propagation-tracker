@@ -1,125 +1,29 @@
-# Social Media Misinformation Propagation Tracker
+# How far could a post spread?
 
-A system for detecting misinformation on social media and predicting its potential spread using semantic analysis, network diffusion modeling, and agentic AI reasoning.
+**Vijay Rangaswamy · M. S. Ramaiah University of Applied Sciences · Big Data**
 
-This project goes beyond traditional fake news detection by estimating **how far misinformation can propagate** and assigning an **explainable risk score** for real-world intervention.
+A post that looks suspicious and a post likely to reach a large audience pose different questions. This project separates classification from propagation. The [report](Social%20Media%20Misinformation%20Propagation%20Tracker.docx) and [slides](Social-Media-Misinformation-Propagation-Tracker.pptx) describe the wider design. [cascade.py](cascade.py) demonstrates the propagation step independently.
 
-## Overview
+## Try the simulation
 
-Misinformation spreads rapidly on social media, often faster than manual verification methods can respond. Most existing solutions focus only on content classification and fail to consider network effects.
+Run `python cascade.py` with Python 3.10+ and no external packages. The script checks the zero and full probability cases, a cycle and a seed without outgoing links.
 
-This system answers two critical questions:
+Six fictional accounts form a directed network. Account A starts with the post. Each newly reached account gets one chance to pass it to each unreached neighbour. A cycle can never count the same account twice. Each row summarises 10,000 trials with a fixed random seed.
 
-* Is the content misinformation?
-* If yes, how dangerous can it become?
+| Chance per edge | Mean accounts reached, including A | Stopped at A |
+|---:|---:|---:|
+| 10% | 1.23 | 80.5% |
+| 30% | 1.93 | 49.0% |
+| 50% | 3.01 | 24.4% |
+| 70% | 4.30 | 8.8% |
+| 90% | 5.53 | 0.9% |
 
-## Features
+At 50%, the two outgoing links from A both fail with probability 0.5 × 0.5 = 25%. The simulated 24.4% provides a simple check on the model.
 
-* BERT-based semantic misinformation detection
-* MongoDB-based graph modeling (no dedicated graph database)
-* Information diffusion simulation using Independent Cascade Model
-* Multi-step agentic reasoning for explainable risk assessment
-* Low-latency, real-time processing pipeline
-* Scalable and production-ready architecture
+## Scope and evidence
 
-## System Architecture
+The report discusses BERT text classification, graph storage in MongoDB, Independent Cascade simulation and risk assessment. The repository does not include the complete application, evaluation corpus or benchmark logs. The report's accuracy and latency claims cannot be independently reproduced from these files.
 
-Social Media Data
-↓
-MongoDB Storage (posts, edges, chains)
-↓
-BERT Classifier (FAKE / REAL + confidence)
-↓
-Cascade Simulator (Independent Cascade Model)
-↓
-Agentic Reasoning Engine
-↓
-Risk Score & Final Analysis
-
-## Tech Stack
-
-* Python — Core implementation
-* BERT (Transformers) — Semantic text classification
-* MongoDB — Data storage and graph modeling
-* Independent Cascade Model — Propagation prediction
-* NetworkX — Graph construction
-* NumPy — Statistical computation
-
-## Project Structure
-
-├── database/
-│   └── misinformation_database.py
-├── models/
-│   └── misinformation_classifier.py
-├── simulation/
-│   └── cascade_simulator.py
-├── reasoning/
-│   └── misinformation_reasoning_agent.py
-├── integration/
-│   └── misinformation_tracker.py
-├── main.py
-├── requirements.txt
-└── README.md
-
-## Database Schema
-
-| Collection  | Purpose                                              |
-| ----------- | ---------------------------------------------------- |
-| posts       | Stores social media posts                            |
-| edges       | Stores propagation relationships (retweets, replies) |
-| post_chains | Groups related posts into cascades                   |
-| analysis    | Stores final risk assessments                        |
-
-MongoDB is used to represent graph-like structures efficiently without requiring a specialized graph database.
-
-## Risk Scoring
-
-The final risk score combines content reliability and spread potential:
-
-Risk Score = 0.6 × Spread Risk + 0.4 × Content Risk
-
-Risk Levels: LOW / MEDIUM / HIGH
-
-## Performance
-
-| Metric             | Result                     |
-| ------------------ | -------------------------- |
-| Accuracy           | 95.3%                      |
-| F1 Score           | 0.953                      |
-| Spread Correlation | 0.71                       |
-| Latency            | 1.355 seconds              |
-| Scalability        | Tested up to 10,000+ posts |
-
-
-## Sample Output
-
-Classification: FAKE (Confidence: 92%)
-Predicted Reach: 3.2 posts
-Risk Score: 0.67
-Risk Level: HIGH
-
-## Limitations
-
-* No time-based decay in propagation probability
-* Uniform user influence assumptions (no influencer/bot modeling)
-* Paraphrased claims not semantically clustered
-* Designed primarily for Twitter-like platforms
-
-## Future Work
-
-* Time-aware diffusion modeling
-* Influencer and bot-aware propagation
-* Semantic claim clustering for paraphrased misinformation
-* Cross-platform generalization
-
-## Academic Context
-
-* Course: DSC302A – Big Data
-* Institution: Ramaiah University of Applied Sciences
-* Author: Vijay Rangaswamy
-
-## License
+The example uses uniform transmission probabilities on an invented network. Its results describe that network only. Reach says nothing about whether a claim is true.
 
 For academic and educational use only.
-
-Detecting misinformation is not enough — predicting its impact is what matters.
